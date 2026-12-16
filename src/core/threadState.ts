@@ -1,3 +1,4 @@
+import { addressOf } from './address';
 import { nthWorkingDayAfter, workingDaysSince } from './workdays';
 
 export interface ThreadMsg {
@@ -43,7 +44,7 @@ export type ThreadStatus =
       advice: 'wait' | 'follow_up' | 'ask_in_person';
     };
 
-const norm = (a: string) => a.trim().toLowerCase();
+const norm = addressOf;
 
 export function threadStatus(msgs: ThreadMsg[], people: People, policy: Policy, nowIso: string): ThreadStatus {
   const sup = new Set(people.supervisors.map(norm));

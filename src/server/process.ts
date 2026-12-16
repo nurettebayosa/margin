@@ -1,3 +1,4 @@
+import { addressOf } from '../core/address';
 import { mergeItems, setStatus, type ChecklistItem } from '../core/checklist';
 import { decode, patch } from '../core/metaCodec';
 import { quoteId, verifyItems } from '../core/quote';
@@ -15,7 +16,7 @@ export type Outcome =
   | { kind: 'skipped'; reason: 'outbound' | 'auto_reply' | 'not_from_supervisor' | 'empty' }
   | { kind: 'done'; added: number; rejected: number };
 
-const norm = (a: string) => a.trim().toLowerCase();
+const norm = addressOf;
 
 /** Which text of a message holds supervisor requests, or why there is none. */
 export function sourceOf(msg: Message, people: People): { text: string; via: 'reply' | 'forward' } | { skip: Exclude<Outcome, { kind: 'done' }>['reason'] } {

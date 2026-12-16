@@ -2,6 +2,7 @@
 // directly with a fake inbox. api/index.ts hands Vercel's requests to it.
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { addressOf } from '../core/address';
 import { progress, type ChecklistItem } from '../core/checklist';
 import { logRows, toCsv } from '../core/log';
 import { decode } from '../core/metaCodec';
@@ -94,8 +95,8 @@ export async function buildState(d: Deps): Promise<ThreadView[]> {
     const msgs = full.messages.map((m) => ({ ...m, at: m.created_at, autoReply: m.auto_reply || m.labels.includes('ai:auto-reply') }));
     const status = threadStatus(msgs, people(env), env.policy, nowIso);
     if (status.state === 'idle') continue;
-    const addresses = new Set(full.messages.flatMap((m) => [m.from, ...m.to, ...m.cc]).map((a) => a.toLowerCase()));
-    const supervisor = env.supervisors.find((s) => addresses.has(s.email.toLowerCase())) ?? null;
+    const addresses = new Set(full.messages.flatMap((m) => [m.from, ...m.to, ...m.cc]).map(addressOf));
+    const supervisor = env.supervisors.find((s) => addresses.has(addressOf(s.email))) ?? null;
     const items = decode(full.metadata);
     const drafts = await api.listDrafts(env.inboxId, t.id);
     const draft = drafts[0] ? { id: drafts[0].id, text: drafts[0].text, content_sha256: drafts[0].content_sha256, status: drafts[0].status } : null;
