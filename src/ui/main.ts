@@ -367,8 +367,17 @@ function wireFollowUp(t: ThreadView) {
 function renderWho() {
   const who = $('#who');
   const addr = state.agentAddress ? `<span class="chip" title="The agent's inbox"><span class="dot"></span>${esc(state.agentAddress)}</span>` : '';
-  who.innerHTML = state.owner ? `${addr}<span class="chip">Owner</span>` : `${addr}<button type="button" class="btn small" id="sign-in-btn">Sign in</button>`;
+  who.innerHTML = state.owner
+    ? `${addr}<button type="button" class="btn small" id="sync-btn">Check mail now</button>`
+    : `${addr}<button type="button" class="btn small" id="sign-in-btn">Sign in</button>`;
   document.getElementById('sign-in-btn')?.addEventListener('click', openSignIn);
+  const sync = document.getElementById('sync-btn') as HTMLButtonElement | null;
+  sync?.addEventListener('click', async () => {
+    sync.disabled = true; sync.textContent = 'Checking…';
+    const r = await api<{ log: unknown[] }>('/sync', { method: 'POST' });
+    sync.textContent = r.ok ? `${r.body.log.length} new` : 'Try again';
+    setTimeout(load, 900);
+  });
 }
 
 function openSignIn(e?: Event) {

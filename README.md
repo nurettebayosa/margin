@@ -1,8 +1,150 @@
 # Margin
 
-An email agent for final-year students. CC it on your thesis emails: every revision your supervisor asks for becomes a checklist item that quotes their exact words, and Margin tells you when a follow-up is polite, drafts it, and sends nothing until you approve it.
+**Your supervisor's feedback, as a checklist that quotes them.**
 
-Built for Syntax Hacks 2026 (work in progress).
+Margin is an email agent for final-year students writing a thesis or final project. You CC its address on
+emails to your supervisor. Margin then does three things:
 
-## Status
-- `src/core`: quote verification, checklist merge, working-day follow-up timing, thread state, thread-metadata storage codec, webhook signature check, supervision log. `npm test` runs 28 tests.
+- It turns each reply into tasks, and ties every task to the exact sentence it came from.
+- It counts the working days you have been waiting for an answer.
+- When the polite wait is over, it drafts a follow-up. Nothing is sent until you approve that exact text.
+
+Live demo: **https://margin-thesis.vercel.app** (the demo inbox and its people are made up)
+
+![Email on the left with highlighted quotes, tasks in the margin joined to them by thin lines](docs/stage.jpg)
+
+## Who it is for, and the problem
+
+Feedback on a thesis arrives as email: long, mixed with other news, often spread over several replies.
+Students lose requests in those threads. Then they wait for an answer and cannot tell whether a follow-up
+is polite yet or rude. Margin keeps the requests and the waiting in one place, and it never puts words in the
+supervisor's mouth.
+
+## Try it
+
+- **On the page, no account:** the "Try it" box shows a saved Gemini run on a sample email. Press *Edit text*,
+  paste any feedback (up to 6,000 characters), and Margin runs the model live. A task whose quote is not in the
+  email is shown struck through with "Removed: this quote is not in the email". Nothing you paste is stored.
+- **The demo inbox:** a real Agentboxd inbox with a made-up student (Aditya) and supervisors (Dr. Rivera,
+  Dr. Chen). Open a thread to see the email, its tasks and the status in one sentence. Ticking tasks and
+  sending follow-ups need the owner's passcode.
+
+## How it works
+
+1. **Intake.** Margin's address is an [Agentboxd](https://agentboxd.com) inbox. A signed webhook wakes the
+   server, which takes new mail from Agentboxd's claim/ack queue. Delivery is at least once, so every step is
+   idempotent. A message that fails is handed back with a growing delay. Mail that Agentboxd's injection check
+   holds back never reaches Margin.
+2. **Requests, with receipts.** Gemini (`gemini-3.1-flash-lite`, falling back to `gemini-flash-lite-latest`)
+   proposes tasks, each with a quote. `verifyItems` (`src/core/quote.ts`) keeps a task only when its quote is in
+   the email, character for character after folding quotes, dashes, case and spacing. Invented or paraphrased
+   quotes are dropped.
+3. **No database.** The checklist is stored in the email thread's own metadata on Agentboxd
+   (`src/core/metaCodec.ts`, chunked under 1,000-character values). Delete the thread and the data is gone.
+   Agentboxd merges metadata per key, so two writers could undo each other. Margin reads the checklist back
+   after every write and writes again if its items are missing (`updateChecklist`).
+4. **Waiting, counted fairly.** `threadStatus` (`src/core/threadState.ts`) counts working days in the student's
+   time zone and skips holidays. It ignores out-of-office replies, both the `auto_reply` flag and the
+   `ai:auto-reply` label. It also compares bare addresses, so a display name such as
+   `"rivera@uni.example" <x@evil.example>` cannot pass as the supervisor.
+5. **Follow-ups you approve.** The follow-up is written from a fixed template (`src/server/followup.ts`), not by
+   a model, so the thread is not sent to an LLM to write it. It becomes an Agentboxd draft. *Approve* sends it
+   with `expected_content_sha256`: if the draft changed after you read it, Agentboxd refuses with 409 and
+   nothing is sent. After `MAX_FOLLOW_UPS` unanswered follow-ups, Margin stops suggesting email and suggests
+   asking in person.
+6. **Supervision log.** `GET /api/log.csv` exports every request with its date, for a logbook or report. Cells
+   are escaped against spreadsheet formula injection.
+
+## Privacy
+
+- Only two kinds of email text reach Gemini: what you paste in "Try it", and supervisor messages sent to the
+  agent. Gemini's free tier may use prompts to improve Google's products. For real student mail, use a paid
+  key or another provider behind the `Extractor` interface (`src/server/extract.ts`).
+- Agentboxd stores the mail (hosted in France). Its own AI processing setting decides whether it categorises
+  mail with a model. Margin does not use Agentboxd's `draft-reply`, which sends mail to DeepSeek.
+- A real inbox is visible only to its owner. Only an inbox explicitly marked `PUBLIC_DEMO=true` is shown to
+  visitors, and only use that for made-up people.
+
+## Run it yourself
+
+Requirements: Node 22+, an Agentboxd workspace (free plan, no card), a Gemini API key.
+
+```bash
+git clone https://github.com/nurettebayosa/margin && cd margin
+npm install
+npm test            # 51 unit tests, no network
+npm run build       # type-check + production build
+```
+
+1. In Agentboxd, create an inbox for the agent (for example `margin-yourname@homingbox.net`) and an API key.
+   *Send & read* access is enough.
+2. Set these environment variables (on Vercel: Project → Settings → Environment Variables):
+
+| Variable | Example | Notes |
+|---|---|---|
+| `AGENTBOXD_API_KEY` | `mr_…` | |
+| `AGENTBOXD_INBOX_ID` | `c81ca992-…` | The agent's inbox |
+| `AGENT_ADDRESS` | `margin-yourname@homingbox.net` | |
+| `STUDENT_EMAIL`, `STUDENT_NAME` | `you@student.example`, `Aditya` | |
+| `SUPERVISORS` | `[{"email":"rivera@uni.example","name":"Dr. Rivera"}]` | JSON |
+| `GEMINI_API_KEY` | | |
+| `OWNER_PASSCODE` | a long passphrase | Unlocks ticking and sending |
+| `SESSION_SECRET` | 64 random hex characters | Signs the owner cookie |
+| `WEBHOOK_SECRET` | from Agentboxd | `WEBHOOK_SECRET_OLD` during rotation |
+| `CRON_SECRET` | random | Lets a scheduler call `POST /api/sync` |
+| `TIME_ZONE`, `WAIT_DAYS`, `MAX_FOLLOW_UPS`, `HOLIDAYS` | `Asia/Jakarta`, `3`, `2`, `2026-12-25,2027-01-01` | Optional |
+| `QUEUE_SINCE` | `2026-12-01T00:00:00Z` | Optional: read mail from before the first sync |
+| `PUBLIC_DEMO` | `true` | Only for a demo inbox with made-up people |
+
+3. Deploy (`npx vercel deploy --prod`). Missing or malformed settings are named in a 503 response.
+4. In Agentboxd, add a webhook to `https://<your-app>/api/webhook` for `message.received` and
+   `message.enriched`. The webhook only wakes Margin; the claim queue decides what gets processed. Without
+   webhooks (they need a claimed workspace), sign in and use the sync, or let a scheduler call `/api/sync` with
+   `Authorization: Bearer $CRON_SECRET`.
+
+Local development: put the same settings in `../.secrets/dev.env`, the Agentboxd key in
+`../.secrets/agentboxd_setup_key` and the Gemini key in `../.secrets/gemini_key`. Keep these outside the
+repository. Then run `npm run dev`, which serves `/api` from the same router against the real inbox.
+`LIVE=1 npx vitest run scripts/` runs the live tests against Agentboxd and Gemini.
+
+## Tests
+
+51 unit tests in 8 files. They run against a fake inbox with Agentboxd's semantics: merged metadata, leases,
+and drafts guarded by a hash. Several safeguards were checked by breaking them on purpose, and each break
+turns a test red:
+
+- the quote check;
+- the out-of-office skip;
+- the read-back after a racing writer;
+- the owner gate;
+- the public-demo privacy gate.
+
+The live tests in `scripts/` use the real APIs. On 16 Dec 2026, a real supervisor reply sent through
+Agentboxd became two quoted tasks in the thread's metadata. Gemini also found 4 of the 4 requests in the
+sample email, including the implicit one ("Figure 4 has no axis labels").
+
+## Layout
+
+```
+src/core/     pure logic: quote check, checklist, working days, thread status, metadata codec, webhook signature, CSV log, addresses
+src/server/   Agentboxd client, Gemini extractor, queue processing, follow-ups, the /api router, settings
+src/ui/       the page (TypeScript, no framework)
+api/index.ts  the Vercel function: every /api route goes to src/server/app.ts
+tests/        unit tests and the fake inbox
+scripts/      live tests (LIVE=1)
+```
+
+## Credits and disclosure
+
+Everything here was made during Syntax Hacks 2026 (from 14 Dec 2026).
+
+- **Services:** [Agentboxd](https://agentboxd.com) (email inbox, claim/ack queue, drafts, webhooks) and
+  [Google Gemini API](https://ai.google.dev) (task extraction).
+- **Libraries:** [Vite](https://vite.dev), [TypeScript](https://www.typescriptlang.org),
+  [Vitest](https://vitest.dev), and [Atkinson Hyperlegible Next and Mono](https://www.brailleinstitute.org/freefont/)
+  by the Braille Institute (SIL Open Font License, via Fontsource).
+- **AI tools:** the code, tests and docs were written with **Claude Code** (Anthropic) as the coding agent,
+  directed and reviewed by the author. Gemini runs inside the product, as described above. No images or video
+  were generated by AI.
+
+MIT licence: see [LICENSE](LICENSE).
