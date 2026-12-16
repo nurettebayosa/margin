@@ -30,6 +30,8 @@ export interface Env {
   webhookSecrets: string[];
   /** Secret a scheduler sends to /api/sync. */
   cronSecret: string;
+  /** Optional ISO start for the inbox's first claim. */
+  queueSince?: string;
 }
 
 export interface Deps {
@@ -150,14 +152,14 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
       const raw = await req.text();
       const v = verifyWebhook(d.env.webhookSecrets, req.headers.get('x-mailroom-signature'), req.headers.get('x-mailroom-timestamp'), raw);
       if (!v.ok) return json({ error: v.reason }, 401);
-      const log = await syncOnce(d.api, d.llm, { inboxId: d.env.inboxId, people: people(d.env), consumer: 'webhook' });
+      const log = await syncOnce(d.api, d.llm, { inboxId: d.env.inboxId, people: people(d.env), consumer: 'webhook', since: d.env.queueSince });
       return json({ processed: log.length });
     }
 
     if (method === 'POST' && path === '/sync') {
       const cron = req.headers.get('authorization') === `Bearer ${d.env.cronSecret}` && !!d.env.cronSecret;
       if (!owner && !cron) return json({ error: 'owner_only' }, 403);
-      const log = await syncOnce(d.api, d.llm, { inboxId: d.env.inboxId, people: people(d.env), consumer: cron ? 'cron' : 'owner' });
+      const log = await syncOnce(d.api, d.llm, { inboxId: d.env.inboxId, people: people(d.env), consumer: cron ? 'cron' : 'owner', since: d.env.queueSince });
       return json({ log });
     }
 

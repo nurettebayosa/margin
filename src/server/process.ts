@@ -10,6 +10,8 @@ export interface Config {
   inboxId: string;
   people: People;
   consumer: string;
+  /** ISO time to start the queue from on the very first claim (for mail that arrived before Margin was switched on). */
+  since?: string;
 }
 
 export type Outcome =
@@ -98,7 +100,7 @@ export async function toggleItem(api: MailApi, threadId: string, itemId: string,
 export async function syncOnce(api: MailApi, llm: Extractor, cfg: Config, maxRounds = 5) {
   const log: { id: string; outcome: Outcome | { kind: 'error'; message: string } }[] = [];
   for (let round = 0; round < maxRounds; round++) {
-    const leases = await api.claim(cfg.inboxId, { limit: 10, leaseSeconds: 120, consumer: cfg.consumer });
+    const leases = await api.claim(cfg.inboxId, { limit: 10, leaseSeconds: 120, consumer: cfg.consumer, since: cfg.since });
     if (!leases.length) break;
     for (const l of leases) {
       try {

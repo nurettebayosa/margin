@@ -50,7 +50,8 @@ export interface MailApi {
   listThreads(inboxId: string): Promise<Omit<Thread, 'messages'>[]>;
   getThread(threadId: string): Promise<Thread>;
   patchThread(threadId: string, body: { metadata?: Metadata; add_labels?: string[]; remove_labels?: string[] }): Promise<void>;
-  claim(inboxId: string, opts: { limit: number; leaseSeconds: number; consumer: string }): Promise<Lease[]>;
+  /** `since` matters only on an inbox's first claim: mail older than the first claim is otherwise never claimable. */
+  claim(inboxId: string, opts: { limit: number; leaseSeconds: number; consumer: string; since?: string }): Promise<Lease[]>;
   ack(messageId: string, leaseId: string): Promise<void>;
   nack(messageId: string, leaseId: string, delaySeconds: number): Promise<void>;
   createDraft(inboxId: string, body: { reply_to_message_id: string; text: string; reply_all: boolean; metadata?: Metadata }, idempotencyKey: string): Promise<Draft>;
@@ -93,8 +94,8 @@ export function agentboxd(apiKey: string, baseUrl = 'https://api.agentboxd.com')
     },
     getThread: (id) => call('GET', `/v1/threads/${id}`),
     patchThread: (id, body) => call('PATCH', `/v1/threads/${id}`, body),
-    async claim(inboxId, { limit, leaseSeconds, consumer }) {
-      const r = await call<{ data: Lease[] }>('POST', `/v1/inboxes/${inboxId}/messages/claim`, { limit, lease_seconds: leaseSeconds, consumer });
+    async claim(inboxId, { limit, leaseSeconds, consumer, since }) {
+      const r = await call<{ data: Lease[] }>('POST', `/v1/inboxes/${inboxId}/messages/claim`, { limit, lease_seconds: leaseSeconds, consumer, ...(since ? { since } : {}) });
       return r.data;
     },
     ack: (id, lease) => call('POST', `/v1/messages/${id}/ack`, { lease_id: lease }),
