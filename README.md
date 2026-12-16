@@ -66,6 +66,9 @@ supervisor's mouth.
   mail with a model. Margin does not use Agentboxd's `draft-reply`, which sends mail to DeepSeek.
 - A real inbox is visible only to its owner. Only an inbox explicitly marked `PUBLIC_DEMO=true` is shown to
   visitors, and only use that for made-up people.
+- Sign-in and "Try it" are rate-limited per IP: 10 sign-ins and 8 runs per 10 minutes. The counters live in
+  the function's memory, so each warm instance counts on its own. That is enough for a demo; a shared store
+  (or Vercel's firewall rules) is the next step before real use.
 
 ## Run it yourself
 
