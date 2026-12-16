@@ -69,10 +69,16 @@ supervisor's mouth.
 - Sign-in and "Try it" are rate-limited per IP: 10 sign-ins and 8 runs per 10 minutes. The counters live in
   the function's memory, so each warm instance counts on its own. That is enough for a demo; a shared store
   (or Vercel's firewall rules) is the next step before real use.
+- Visitors of a public demo share one inbox view for 30 seconds per warm function, so a wave of visits does not
+  read the inbox each time. The owner always reads fresh.
+- Known limits before real use: the owner cookie is a signature of the passcode that lasts 30 days, not a random
+  session with a server-side expiry, so rotate `SESSION_SECRET` to sign everyone out. Margin trusts the From
+  address of a supervisor's email; checking that it really came from them (SPF, DKIM) is left to Agentboxd's
+  screening.
 
 ## Run it yourself
 
-Requirements: Node 22+, an Agentboxd workspace (free plan, no card), a Gemini API key.
+Requirements: Node 22.12 or newer, an Agentboxd workspace (free plan, no card), a Gemini API key.
 
 ```bash
 git clone https://github.com/nurettebayosa/margin && cd margin
@@ -148,6 +154,19 @@ Read these numbers with care:
 - One run-1 miss was a grading slip: the quote dropped an opening quotation mark. The label was fixed.
 
 Treat this as a smoke test, not a benchmark.
+
+### How often the quote gate removes something
+
+Rarely, so far. In the 45 tasks Gemini proposed across both eval runs, plus two runs on 17 Dec 2026 through
+the live "Try it" (an indirect English email and an Indonesian one: 10 tasks), the gate removed nothing. Every
+quote was in the email word for word, the Indonesian ones included, while the tasks themselves came out in
+English. The gate is there for the run where that slips. `tests/quote.test.ts` feeds it the mistakes it exists
+for, on that Indonesian email: a translated quote, a paraphrase, two sentences merged into one quote, an
+invented request and a changed date. It removes all five and keeps the four real quotes.
+
+What the gate cannot catch: a task worded more strongly than its quote. In the English live run, "please
+sort that out" (about citations) became the task "Fix the formatting and consistency of your citations". The
+quote is real, so the task stays; the quote under it is what lets you see the stretch.
 
 ## Layout
 

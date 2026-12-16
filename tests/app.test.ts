@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { sign } from '../src/core/webhook.js';
-import { handle, type Deps, type Env } from '../src/server/app.js';
+import { handle, resetVisitorCache, type Deps, type Env } from '../src/server/app.js';
 import type { Extractor } from '../src/server/extract.js';
 import type { Message } from '../src/server/mail.js';
 import { FakeMail } from './fakeMail.js';
@@ -35,6 +35,8 @@ const msg = (extra: Partial<Message>): Message => ({
   id: `m${++n}`, inbox_id: 'ib1', thread_id: 't1', direction: 'inbound', from: 'rivera@uni.example', to: [env.studentEmail], cc: [env.agentAddress],
   subject: 'Chapter 2', text: BODY, extracted_text: BODY, created_at: '2026-12-10T03:00:00Z', labels: [], ...extra,
 });
+
+beforeEach(() => resetVisitorCache());
 
 function setup(now = '2026-12-16T03:00:00Z') {
   const api = new FakeMail();
@@ -158,5 +160,25 @@ describe('privacy of a real inbox', () => {
     const t = own.threads[0]!;
     const item = t.items[0]!;
     expect(t.sources[item.messageId]!.text).toContain(item.quote);
+  });
+});
+
+describe('visitor view', () => {
+  it('is shared for 30 s so visits do not each read the inbox, while the owner always reads fresh', async () => {
+    let clock = '2026-12-16T03:00:00Z';
+    const api = new FakeMail();
+    const deps: Deps = { api, llm, env, now: () => new Date(clock) };
+    let reads = 0;
+    const list = api.listThreads.bind(api);
+    api.listThreads = async (...a: Parameters<typeof list>) => { reads += 1; return list(...a); };
+    await call(deps, '/state');
+    await call(deps, '/state');
+    expect(reads).toBe(1);
+    const cookie = await login(deps);
+    await call(deps, '/state', { headers: { cookie } });
+    expect(reads).toBe(2);
+    clock = '2026-12-16T03:00:31Z';
+    await call(deps, '/state');
+    expect(reads).toBe(3);
   });
 });

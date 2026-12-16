@@ -35,18 +35,18 @@
 
       <section id="try" class="block" aria-labelledby="try-title">
         <div class="block-head">
-          <h2 id="try-title">Try it on a real email</h2>
-          <p>The model proposes tasks; Margin keeps only those whose quote is really in the email. Hover a task to see where it came from, or edit the text and run it yourself.</p>
+          <h2 id="try-title">Try it on a supervisor’s email</h2>
+          <p>The model proposes tasks; Margin keeps only those whose quote is really in the email. Hover or tap a task to see where it came from, or edit the text and run it yourself.</p>
         </div>
         <div class="stage" id="try-stage" data-mode="edit">
           <div class="pane mail">
-            <div class="pane-bar"><span class="mono">From the supervisor</span><button type="button" class="link" id="try-reset" hidden>Edit text</button></div>
+            <div class="pane-bar"><span class="pane-label">From the supervisor</span><button type="button" class="link" id="try-reset" hidden>Edit text</button></div>
             <label class="sr" for="try-text">Email text</label>
             <textarea id="try-text" spellcheck="false" maxlength="6000"></textarea>
             <div class="mail-text" id="try-render" hidden></div>
           </div>
           <div class="pane margin" aria-live="polite">
-            <div class="pane-bar"><span class="mono">Margin</span><span class="mono count" id="try-count"></span></div>
+            <div class="pane-bar"><span class="pane-label">Margin</span><span class="mono count" id="try-count"></span></div>
             <ol class="tasks" id="try-tasks"></ol>
             <div class="empty" id="try-empty">
               <p>Tasks appear here, each pointing at the sentence it came from.</p>
@@ -76,7 +76,7 @@
           </li>
           <li>
             <h3>Requests, with receipts</h3>
-            <p>Gemini proposes tasks with a quote each. A quote that is not in the email, character for character, is thrown away. The checklist is stored on the email thread itself: no database.</p>
+            <p>Gemini proposes tasks with a quote each. A quote that is not in the email word for word (ignoring case, quote marks, dashes and spacing) is thrown away. The checklist is stored on the email thread itself: no database.</p>
           </li>
           <li>
             <h3>Waiting, counted fairly</h3>

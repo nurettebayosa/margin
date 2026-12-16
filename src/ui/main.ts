@@ -157,8 +157,8 @@ function drawWires(stage: HTMLElement) {
 
 function stageMarkup(label: string, right = '') {
   return `<div class="stage">
-    <div class="pane mail"><div class="pane-bar"><span class="mono">${esc(label)}</span></div><div class="mail-text"></div></div>
-    <div class="pane margin"><div class="pane-bar"><span class="mono">Margin</span><span class="mono count">${esc(right)}</span></div><ol class="tasks"></ol></div>
+    <div class="pane mail"><div class="pane-bar"><span class="pane-label">${esc(label)}</span></div><div class="mail-text"></div></div>
+    <div class="pane margin"><div class="pane-bar"><span class="pane-label">Margin</span><span class="mono count">${esc(right)}</span></div><ol class="tasks"></ol></div>
     <svg class="wires" aria-hidden="true"></svg></div>`;
 }
 
@@ -302,7 +302,7 @@ function renderThreadView() {
     const its = bySource.get(mid)!;
     parts.push(`<div data-src="${i}">${stageMarkup(label, `${its.filter((x) => x.status === 'done').length} of ${its.length} done`)}</div>`);
   });
-  if (!ids.length && !parts.length) parts.push('<p class="note">No requests stored on this thread yet.</p>');
+  if (!ids.length && !parts.length) parts.push(`<p class="note">${esc(emptyThreadText(t))}</p>`);
   view.innerHTML = parts.join('');
 
   ids.forEach((mid, i) => {
@@ -322,6 +322,18 @@ function renderThreadView() {
     });
   });
   wireFollowUp(t);
+}
+
+/** What a thread with no stored requests says: who is waiting on whom, and when Margin will step in. */
+function emptyThreadText(t: ThreadView): string {
+  const who = t.supervisor?.name ?? 'Your supervisor';
+  const s = t.status;
+  if (s.state === 'waiting_supervisor') {
+    return `You wrote on ${day(s.since, true)}. ${who} has not replied yet: ${plural(s.workingDaysWaited, 'working day')} so far. `
+      + `If there is still no reply, Margin drafts a polite follow-up on ${day(s.followUpOn, true)}, and sends it only after you approve it.`;
+  }
+  if (s.state === 'waiting_student') return `${who} replied on ${day(s.since, true)}. Nothing in that reply was a request.`;
+  return 'No requests stored on this thread yet.';
 }
 
 function followUpMarkup(t: ThreadView): string {

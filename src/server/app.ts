@@ -91,6 +91,14 @@ function people(env: Env): People {
   return { student: env.studentEmail, supervisors: env.supervisors.map((s) => s.email), agent: env.agentAddress };
 }
 
+const VISITOR_CACHE_MS = 30_000;
+let visitorCache: { at: number; threads: ThreadView[] } | null = null;
+
+/** For tests: forget the visitors' shared view. */
+export function resetVisitorCache(): void {
+  visitorCache = null;
+}
+
 export async function buildState(d: Deps): Promise<ThreadView[]> {
   const { api, env } = d;
   const nowIso = d.now().toISOString();
@@ -143,7 +151,15 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
     if (method === 'GET' && path === '/state') {
       // A visitor sees the inbox only when it is the public demo; the owner gets the same view with actions.
       if (!owner && !d.env.publicDemo) return json({ owner, publicDemo: false, threads: [] });
-      const threads = await buildState(d);
+      // Visitors share one view for 30 s per warm function, so a wave of visits does not fan out to Agentboxd.
+      // The owner always reads fresh. (Not a CDN cache: the CDN would serve it to the owner's cookie too.)
+      const nowMs = d.now().getTime();
+      let threads: ThreadView[];
+      if (!owner && visitorCache && nowMs - visitorCache.at < VISITOR_CACHE_MS) threads = visitorCache.threads;
+      else {
+        threads = await buildState(d);
+        if (!owner) visitorCache = { at: nowMs, threads };
+      }
       return json({ owner, publicDemo: d.env.publicDemo, agentAddress: d.env.agentAddress, studentName: d.env.studentName, timeZone: d.env.policy.timeZone, threads });
     }
 

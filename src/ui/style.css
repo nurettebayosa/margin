@@ -31,6 +31,9 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 400 17px/1
 a { color: var(--primary); text-underline-offset: 3px; }
 button { font: inherit; color: inherit; }
 .mono { font-family: var(--mono); font-size: 13px; letter-spacing: 0; }
+/* Labels people read (who wrote this pane) are set in the sans; mono is kept for machine values. */
+.pane-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.foot a { display: inline-block; min-height: 24px; padding-block: 2px; }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: var(--s4); top: -60px; background: var(--ink); color: #fff; padding: var(--s2) var(--s4); border-radius: 6px; z-index: 10; }
@@ -121,7 +124,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 var(--s5); container-type: 
 .wires path { fill: none; stroke: var(--line); stroke-width: 1; transition: stroke 160ms; }
 .wires path.on { stroke: var(--primary); stroke-width: 1.5; }
 .wires circle { fill: var(--surface); stroke: var(--primary); stroke-width: 1.5; }
-.saved { font-size: 13px; color: var(--muted); font-family: var(--mono); }
+.saved { font-size: 14px; color: var(--muted); }
 
 /* Threads: status as one honest sentence (after Flighty) */
 .threads { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
@@ -133,7 +136,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 var(--s5); container-type: 
 .st.wait { background: #eef0ec; color: var(--muted); }
 .st.due { background: var(--warn); color: var(--ink); }
 .st.person { background: var(--danger); color: #fff; }
-.thread .subject { font-size: 14px; color: var(--muted); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thread .subject { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .thread .say { font-weight: 700; line-height: 1.35; margin-top: 2px; }
 .thread .meta { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s2); color: var(--muted); font-size: 14px; flex-wrap: wrap; }
 .bar { width: 96px; height: 6px; border-radius: 3px; background: #e6e8e3; overflow: hidden; }
@@ -194,3 +197,16 @@ dialog .row { display: flex; justify-content: flex-end; gap: var(--s3); margin-t
   .mail textarea, .mail-text { min-height: 220px; }
 }
 #try-note { margin: var(--s3) 0 0; }
+/* Desktop: the headline and the lede sit side by side, so the working example starts in the first screen. */
+@media (min-width: 960px) {
+  .hero { max-width: none; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s7); align-items: end; padding: var(--s7) 0 var(--s6); }
+  .hero h1 { margin: 0; font-size: clamp(34px, 3.5vw, 50px); }
+  .lede { font-size: 17px; }
+  #try.block { border-top: 0; padding-top: var(--s2); }
+  #try .block-head { margin-bottom: var(--s4); }
+}
+@media (min-width: 960px) and (max-height: 620px) {
+  .hero { padding: var(--s5) 0 var(--s4); }
+  .hero h1 { font-size: 34px; }
+  #try .block-head p { display: none; }
+}

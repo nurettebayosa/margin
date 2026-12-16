@@ -71,3 +71,36 @@ describe('fold and quoteId', () => {
     expect(quoteId('Move the table')).not.toBe(quoteId('Move the figure'));
   });
 });
+
+describe('the quote gate on the ways a model gets a quote wrong', () => {
+  // A real Indonesian supervisor email from a live run on 17 Dec 2026. Gemini quoted all four requests word for
+  // word; these are the mistakes the gate exists for: a translated quote, a paraphrase, a merged quote and an
+  // invented request.
+  const email = `Halo Aditya,
+
+Bab 3 sudah saya baca. Tolong tambahkan diagram alir sistem di subbab 3.2, sekarang pembaca susah membayangkan alurnya. Untuk pengujian jarak baca, saya minta datanya diambil di tiga jarak, jangan cuma satu. Daftar pustaka juga masih campur gaya, samakan ke APA ya.
+
+Kirim revisinya paling lambat Jumat depan.
+
+Salam,
+Bu Elena`;
+
+  it('keeps the four real quotes and removes every wrong one', () => {
+    const real = [
+      { task: 'Add a system flowchart to 3.2', quote: 'Tolong tambahkan diagram alir sistem di subbab 3.2' },
+      { task: 'Read range at three distances', quote: 'saya minta datanya diambil di tiga jarak, jangan cuma satu' },
+      { task: 'Bibliography in APA', quote: 'samakan ke APA ya' },
+      { task: 'Send the revision by next Friday', quote: 'Kirim revisinya paling lambat Jumat depan' },
+    ];
+    const wrong = [
+      { task: 'translated', quote: 'Please add a system flowchart in subsection 3.2' },
+      { task: 'paraphrased', quote: 'tambahkan diagram alir di bab 3.2' },
+      { task: 'merged', quote: 'diambil di tiga jarak, samakan ke APA' },
+      { task: 'invented', quote: 'tambahkan uji pengguna dengan sepuluh responden' },
+      { task: 'date changed', quote: 'Kirim revisinya paling lambat Senin depan' },
+    ];
+    const { kept, rejected } = verifyItems([...real, ...wrong], email);
+    expect(kept.map((k) => k.task)).toEqual(real.map((r) => r.task));
+    expect(rejected.map((r) => r.item.task)).toEqual(wrong.map((w) => w.task));
+  });
+});
