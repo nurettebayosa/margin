@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeItems, progress, setStatus } from '../src/core/checklist';
+import { mergeItems, progress, setStatus } from '../src/core/checklist.js';
 
 const A = { task: 'Move table', quote: 'move the related-work table to an appendix', start: 0, end: 10 };
 const B = { task: 'Measure range', quote: 'needs a measured number, not the datasheet value', start: 0, end: 10 };

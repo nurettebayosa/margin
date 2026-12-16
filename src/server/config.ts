@@ -1,4 +1,4 @@
-import type { Env, Supervisor } from './app';
+import type { Env, Supervisor } from './app.js';
 
 /** Reads Margin's settings from environment variables, and names every one that is missing or malformed. */
 export function readEnv(e: Record<string, string | undefined>): { env: Env; apiKey: string; geminiKey: string } {

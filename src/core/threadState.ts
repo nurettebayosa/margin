@@ -1,5 +1,5 @@
-import { addressOf } from './address';
-import { nthWorkingDayAfter, workingDaysSince } from './workdays';
+import { addressOf } from './address.js';
+import { nthWorkingDayAfter, workingDaysSince } from './workdays.js';
 
 export interface ThreadMsg {
   id: string;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { ChecklistItem } from '../src/core/checklist';
-import { logRows, toCsv } from '../src/core/log';
-import { decode, encode, MAX_CHUNKS, patch, TooLargeError } from '../src/core/metaCodec';
-import { sign, verifyWebhook } from '../src/core/webhook';
+import type { ChecklistItem } from '../src/core/checklist.js';
+import { logRows, toCsv } from '../src/core/log.js';
+import { decode, encode, MAX_CHUNKS, patch, TooLargeError } from '../src/core/metaCodec.js';
+import { sign, verifyWebhook } from '../src/core/webhook.js';
 
 const item = (i: number, extra: Partial<ChecklistItem> = {}): ChecklistItem => ({
   id: `id${i}`,

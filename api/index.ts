@@ -1,8 +1,8 @@
 // Vercel entry: every /api/* request is rewritten here (vercel.json) and handled by the shared router.
-import { handle } from '../src/server/app';
-import { readEnv } from '../src/server/config';
-import { gemini } from '../src/server/extract';
-import { agentboxd } from '../src/server/mail';
+import { handle } from '../src/server/app.js';
+import { readEnv } from '../src/server/config.js';
+import { gemini } from '../src/server/extract.js';
+import { agentboxd } from '../src/server/mail.js';
 
 async function run(request: Request): Promise<Response> {
   let cfg: ReturnType<typeof readEnv>;

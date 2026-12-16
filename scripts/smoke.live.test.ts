@@ -2,11 +2,11 @@
 // Uses the three demo inboxes: Aditya (student) -> Dr. Rivera (supervisor), CC Margin.
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { decode } from '../src/core/metaCodec';
-import { buildState } from '../src/server/app';
-import type { Extractor } from '../src/server/extract';
-import { agentboxd } from '../src/server/mail';
-import { syncOnce } from '../src/server/process';
+import { decode } from '../src/core/metaCodec.js';
+import { buildState } from '../src/server/app.js';
+import type { Extractor } from '../src/server/extract.js';
+import { agentboxd } from '../src/server/mail.js';
+import { syncOnce } from '../src/server/process.js';
 
 const key = readFileSync('../.secrets/agentboxd_setup_key', 'utf8').trim();
 const api = agentboxd(key);

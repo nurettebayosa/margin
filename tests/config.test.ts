@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readEnv } from '../src/server/config';
+import { readEnv } from '../src/server/config.js';
 
 const full = {
   AGENTBOXD_API_KEY: 'mr_x', GEMINI_API_KEY: 'g', AGENTBOXD_INBOX_ID: 'ib', AGENT_ADDRESS: 'a@homingbox.net',

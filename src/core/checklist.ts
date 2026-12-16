@@ -1,4 +1,4 @@
-import { quoteId, type VerifiedItem } from './quote';
+import { quoteId, type VerifiedItem } from './quote.js';
 
 export interface ChecklistItem {
   id: string;

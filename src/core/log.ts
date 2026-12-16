@@ -1,8 +1,8 @@
 // The supervision log a student attaches to the thesis: one row per supervisor email or meeting,
 // what was asked, and what is still open. Dates are local to the student.
 
-import type { ChecklistItem } from './checklist';
-import { localDate } from './workdays';
+import type { ChecklistItem } from './checklist.js';
+import { localDate } from './workdays.js';
 
 export interface LogThread {
   subject: string;

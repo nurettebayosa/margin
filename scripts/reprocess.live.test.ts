@@ -2,9 +2,9 @@
 // Rebuilds every checklist in the demo inbox with the real model (clears what an earlier run stored).
 import { readFileSync } from 'node:fs';
 import { it } from 'vitest';
-import { gemini } from '../src/server/extract';
-import { agentboxd } from '../src/server/mail';
-import { processMessage } from '../src/server/process';
+import { gemini } from '../src/server/extract.js';
+import { agentboxd } from '../src/server/mail.js';
+import { processMessage } from '../src/server/process.js';
 
 const secret = (f: string) => readFileSync(`../.secrets/${f}`, 'utf8').trim();
 const env = Object.fromEntries(secret('dev.env').split(/\r?\n/).map((l) => l.split(/=(.*)/s).slice(0, 2)));

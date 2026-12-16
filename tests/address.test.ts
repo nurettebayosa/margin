@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addressOf, sameAddress } from '../src/core/address';
-import { sourceOf } from '../src/server/process';
-import { threadStatus } from '../src/core/threadState';
+import { addressOf, sameAddress } from '../src/core/address.js';
+import { sourceOf } from '../src/server/process.js';
+import { threadStatus } from '../src/core/threadState.js';
 
 describe('addressOf', () => {
   it('reads the address the way Agentboxd returns it', () => {

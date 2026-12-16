@@ -1,7 +1,7 @@
 // The few Agentboxd calls Margin needs, behind an interface so tests can use a fake inbox.
 // Reference: https://agentboxd.com/docs/api
 
-import type { Metadata } from '../core/metaCodec';
+import type { Metadata } from '../core/metaCodec.js';
 
 export interface Message {
   id: string;

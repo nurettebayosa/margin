@@ -2,18 +2,18 @@
 // directly with a fake inbox. api/index.ts hands Vercel's requests to it.
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { addressOf } from '../core/address';
-import { progress, type ChecklistItem } from '../core/checklist';
-import { logRows, toCsv } from '../core/log';
-import { decode } from '../core/metaCodec';
-import { verifyItems } from '../core/quote';
-import { threadStatus, type People, type Policy, type ThreadStatus } from '../core/threadState';
-import { localDate } from '../core/workdays';
-import { verifyWebhook } from '../core/webhook';
-import type { Extractor } from './extract';
-import { approveAndSend, draftFollowUp } from './followup';
-import type { Draft, MailApi } from './mail';
-import { sourceOf, syncOnce, toggleItem } from './process';
+import { addressOf } from '../core/address.js';
+import { progress, type ChecklistItem } from '../core/checklist.js';
+import { logRows, toCsv } from '../core/log.js';
+import { decode } from '../core/metaCodec.js';
+import { verifyItems } from '../core/quote.js';
+import { threadStatus, type People, type Policy, type ThreadStatus } from '../core/threadState.js';
+import { localDate } from '../core/workdays.js';
+import { verifyWebhook } from '../core/webhook.js';
+import type { Extractor } from './extract.js';
+import { approveAndSend, draftFollowUp } from './followup.js';
+import type { Draft, MailApi } from './mail.js';
+import { sourceOf, syncOnce, toggleItem } from './process.js';
 
 export interface Supervisor { email: string; name: string }
 

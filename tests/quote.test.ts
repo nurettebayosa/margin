@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fold, quoteId, verifyItems } from '../src/core/quote';
+import { fold, quoteId, verifyItems } from '../src/core/quote.js';
 
 const EMAIL = `Hi Aditya,
 

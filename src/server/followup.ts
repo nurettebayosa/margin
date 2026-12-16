@@ -1,9 +1,9 @@
 // Follow-ups are written from a fixed template, not by a model: the student's thread never leaves for an LLM
 // to write them, and the wording stays polite and predictable. The student edits the draft before approving it.
 
-import type { ChecklistItem } from '../core/checklist';
-import type { ThreadStatus } from '../core/threadState';
-import type { MailApi } from './mail';
+import type { ChecklistItem } from '../core/checklist.js';
+import type { ThreadStatus } from '../core/threadState.js';
+import type { MailApi } from './mail.js';
 
 export interface FollowUpInput {
   supervisorName: string;

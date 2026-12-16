@@ -2,7 +2,7 @@
 // so it is deleted with the thread. Agentboxd allows 50 keys per object and 1,000 characters per value,
 // so the JSON is split across numbered keys.
 
-import type { ChecklistItem } from './checklist';
+import type { ChecklistItem } from './checklist.js';
 
 export const PREFIX = 'mg';
 const CHUNK = 1000;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { threadStatus, type ThreadMsg } from '../src/core/threadState';
-import { localDate, nthWorkingDayAfter, workingDaysSince } from '../src/core/workdays';
+import { threadStatus, type ThreadMsg } from '../src/core/threadState.js';
+import { localDate, nthWorkingDayAfter, workingDaysSince } from '../src/core/workdays.js';
 
 const people = { student: 'aditya@student.example', supervisors: ['rivera@uni.example', 'chen@uni.example'], agent: 'margin@homingbox.net' };
 const policy = { timeZone: 'Asia/Jakarta', waitDays: 3, maxFollowUps: 2 };

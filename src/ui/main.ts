@@ -1,8 +1,8 @@
 import './style.css';
-import type { ChecklistItem } from '../core/checklist';
-import { verifyItems, type Rejected } from '../core/quote';
-import { followUpText } from '../server/followup';
-import type { ThreadView } from '../server/app';
+import type { ChecklistItem } from '../core/checklist.js';
+import { verifyItems, type Rejected } from '../core/quote.js';
+import { followUpText } from '../server/followup.js';
+import type { ThreadView } from '../server/app.js';
 
 const SAMPLE = `Hi Aditya,
 

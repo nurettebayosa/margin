@@ -1,7 +1,7 @@
 // Turns a supervisor's email into candidate checklist items. The model's answer is never trusted on its own:
 // process.ts keeps only items whose quote occurs word for word in the email (core/quote.ts).
 
-import type { CandidateItem } from '../core/quote';
+import type { CandidateItem } from '../core/quote.js';
 
 export interface Extractor {
   extract(emailText: string, subject: string): Promise<CandidateItem[]>;

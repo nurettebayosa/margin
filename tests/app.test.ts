@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { sign } from '../src/core/webhook';
-import { handle, type Deps, type Env } from '../src/server/app';
-import type { Extractor } from '../src/server/extract';
-import type { Message } from '../src/server/mail';
-import { FakeMail } from './fakeMail';
+import { sign } from '../src/core/webhook.js';
+import { handle, type Deps, type Env } from '../src/server/app.js';
+import type { Extractor } from '../src/server/extract.js';
+import type { Message } from '../src/server/mail.js';
+import { FakeMail } from './fakeMail.js';
 
 const env: Env = {
   inboxId: 'ib1',

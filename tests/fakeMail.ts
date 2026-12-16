@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import type { Draft, Lease, MailApi, Message, Thread } from '../src/server/mail';
-import { MailError } from '../src/server/mail';
+import type { Draft, Lease, MailApi, Message, Thread } from '../src/server/mail.js';
+import { MailError } from '../src/server/mail.js';
 
 /** An in-memory inbox with Agentboxd's semantics: merged metadata, leases, drafts guarded by a content hash. */
 export class FakeMail implements MailApi {

@@ -1,10 +1,10 @@
-import { addressOf } from '../core/address';
-import { mergeItems, setStatus, type ChecklistItem } from '../core/checklist';
-import { decode, patch } from '../core/metaCodec';
-import { quoteId, verifyItems } from '../core/quote';
-import type { People } from '../core/threadState';
-import type { Extractor } from './extract';
-import type { MailApi, Message } from './mail';
+import { addressOf } from '../core/address.js';
+import { mergeItems, setStatus, type ChecklistItem } from '../core/checklist.js';
+import { decode, patch } from '../core/metaCodec.js';
+import { quoteId, verifyItems } from '../core/quote.js';
+import type { People } from '../core/threadState.js';
+import type { Extractor } from './extract.js';
+import type { MailApi, Message } from './mail.js';
 
 export interface Config {
   inboxId: string;

@@ -1,8 +1,8 @@
 // LIVE=1 npx vitest run scripts/gemini.live.test.ts — one real extraction, then the quote gate.
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { verifyItems } from '../src/core/quote';
-import { gemini } from '../src/server/extract';
+import { verifyItems } from '../src/core/quote.js';
+import { gemini } from '../src/server/extract.js';
 
 const EMAIL = `Hi Aditya,
 

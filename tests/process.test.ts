@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { decode, encode } from '../src/core/metaCodec';
-import { threadStatus } from '../src/core/threadState';
-import type { Extractor } from '../src/server/extract';
-import { approveAndSend, draftFollowUp, followUpText } from '../src/server/followup';
-import type { Message } from '../src/server/mail';
-import { processMessage, sourceOf, syncOnce, toggleItem } from '../src/server/process';
-import { FakeMail, sha } from './fakeMail';
+import { decode, encode } from '../src/core/metaCodec.js';
+import { threadStatus } from '../src/core/threadState.js';
+import type { Extractor } from '../src/server/extract.js';
+import { approveAndSend, draftFollowUp, followUpText } from '../src/server/followup.js';
+import type { Message } from '../src/server/mail.js';
+import { processMessage, sourceOf, syncOnce, toggleItem } from '../src/server/process.js';
+import { FakeMail, sha } from './fakeMail.js';
 
 const people = { student: 'aditya@student.example', supervisors: ['rivera@uni.example'], agent: 'margin@homingbox.net' };
 const cfg = { inboxId: 'ib1', people, consumer: 'test' };
