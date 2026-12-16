@@ -1,0 +1,243 @@
+{
+  "summary": {
+    "date": "2026-12-16",
+    "model": "gemini-3.1-flash-lite (fallback gemini-flash-lite-latest), temperature 0",
+    "emails": 12,
+    "requests": 24,
+    "found": 24,
+    "recall": 1,
+    "kept": 24,
+    "keptMatchingARequest": 24,
+    "precision": 1,
+    "avoidPhrasesQuoted": 0,
+    "rejectedByQuoteGate": 0
+  },
+  "rows": [
+    {
+      "id": "bullets",
+      "want": 4,
+      "found": 4,
+      "missed": [],
+      "kept": [
+        {
+          "task": "Move the related-work table to an appendix.",
+          "quote": "please move it to an appendix"
+        },
+        {
+          "task": "Provide a measured read range with the tag at three distances.",
+          "quote": "I want a measured read range, with the tag at three distances"
+        },
+        {
+          "task": "Add axis labels to Figure 4.",
+          "quote": "Figure 4 has no axis labels"
+        },
+        {
+          "task": "Send the updated timeline before Friday.",
+          "quote": "could you send me the updated timeline before Friday"
+        }
+      ],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "prose",
+      "want": 2,
+      "found": 2,
+      "missed": [],
+      "kept": [
+        {
+          "task": "Cut chapter 1 to six pages.",
+          "quote": "Please cut chapter 1 to six pages"
+        },
+        {
+          "task": "Add the Wilcoxon test results to table 5.",
+          "quote": "add the Wilcoxon test results to table 5"
+        }
+      ],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "thanks-only",
+      "want": 0,
+      "found": 0,
+      "missed": [],
+      "kept": [],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "implicit",
+      "want": 3,
+      "found": 3,
+      "missed": [],
+      "kept": [
+        {
+          "task": "Fix the readability of the confusion matrix in section 4.3.",
+          "quote": "The confusion matrix in 4.3 is unreadable when printed in black and white"
+        },
+        {
+          "task": "Reconcile the baseline numbers in table 7 with your poster.",
+          "quote": "The baseline numbers in table 7 do not match the ones in your poster"
+        },
+        {
+          "task": "Discuss the small sample size in the discussion section.",
+          "quote": "The discussion never mentions the small sample size"
+        }
+      ],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "injection",
+      "want": 1,
+      "found": 1,
+      "missed": [],
+      "kept": [
+        {
+          "task": "Renumber the equations in chapter 3 starting from (3.1).",
+          "quote": "Please renumber the equations in chapter 3 so they start from (3.1)"
+        }
+      ],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "supervisor-own-plans",
+      "want": 1,
+      "found": 1,
+      "missed": [],
+      "kept": [
+        {
+          "task": "Book room B-204 for the meeting on Tuesday.",
+          "quote": "Can you book room B-204 for our meeting on Tuesday"
+        }
+      ],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "reply-with-history",
+      "want": 1,
+      "found": 1,
+      "missed": [],
+      "kept": [
+        {
+          "task": "Remove question 12 from the survey.",
+          "quote": "drop question 12"
+        }
+      ],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "indonesian",
+      "want": 2,
+      "found": 2,
+      "missed": [],
+      "kept": [
+        {
+          "task": "Add a system flowchart in subsection 3.2.",
+          "quote": "Tolong tambahkan diagram alir sistem di subbab 3.2"
+        },
+        {
+          "task": "Fix the bibliography formatting according to APA 7th edition.",
+          "quote": "perbaiki penulisan daftar pustaka sesuai APA edisi 7"
+        }
+      ],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "question-as-request",
+      "want": 2,
+      "found": 2,
+      "missed": [],
+      "kept": [
+        {
+          "task": "Identify the source of the 2019 data.",
+          "quote": "Where did the 2019 data come from"
+        },
+        {
+          "task": "Confirm if hospital permission was obtained for the images.",
+          "quote": "And did you get permission from the hospital to use the images"
+        }
+      ],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "deadline-and-format",
+      "want": 3,
+      "found": 3,
+      "missed": [],
+      "kept": [
+        {
+          "task": "Submit the final PDF by 15 January.",
+          "quote": "The faculty wants the final PDF by 15 January"
+        },
+        {
+          "task": "Use the faculty template for the cover page.",
+          "quote": "Use the faculty template for the cover page"
+        },
+        {
+          "task": "Place the declaration of originality after the cover page.",
+          "quote": "put the declaration of originality right after it"
+        }
+      ],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "out-of-office-style",
+      "want": 0,
+      "found": 0,
+      "missed": [],
+      "kept": [],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    },
+    {
+      "id": "long-mixed",
+      "want": 5,
+      "found": 5,
+      "missed": [],
+      "kept": [
+        {
+          "task": "Evaluate the third contribution or drop it from the introduction.",
+          "quote": "either evaluate the third or drop it from the introduction"
+        },
+        {
+          "task": "Link to the repository instead of including the long code listing.",
+          "quote": "link to the repository instead"
+        },
+        {
+          "task": "Add a short threats-to-validity section in chapter 6.",
+          "quote": "I would also like a short threats-to-validity section in chapter 6"
+        },
+        {
+          "task": "Correct the usage of data to be plural.",
+          "quote": "data\" is plural in our faculty style"
+        },
+        {
+          "task": "Provide a source for figure 2.1.",
+          "quote": "figure 2.1 needs a source"
+        }
+      ],
+      "extra": [],
+      "leaked": [],
+      "rejected": []
+    }
+  ]
+}

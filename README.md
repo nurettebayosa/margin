@@ -125,6 +125,27 @@ The live tests in `scripts/` use the real APIs. On 16 Dec 2026, a real superviso
 Agentboxd became two quoted tasks in the thread's metadata. Gemini also found 4 of the 4 requests in the
 sample email, including the implicit one ("Figure 4 has no axis labels").
 
+## How often the extractor misses
+
+`eval/emails.ts` holds 12 made-up supervisor emails with 24 labelled requests. The set includes a thanks-only
+email, an injection attempt, the supervisor's own plans, an out-of-office text, an Indonesian email and a long
+mixed one. `LIVE=1 npx vitest run scripts/eval.live.test.ts` runs Gemini and the quote gate on each email and
+writes `eval/results.json`.
+
+| Run (16 Dec 2026) | Requests found | Tasks kept that match a request | Unwanted text quoted |
+|---|---|---|---|
+| 1: first prompt (`eval/results-run1.json`) | 20 of 24 | 20 of 21 | 0 |
+| 2: prompt now counts questions and indirect deadlines | 24 of 24 | 24 of 24 | 0 |
+
+Read these numbers with care:
+
+- One author wrote both the emails and the labels, and the set is small.
+- Run 2's prompt was changed after seeing run 1's misses (two supervisor questions and "the faculty wants
+  the final PDF by 15 January"), on the same set.
+- One run-1 miss was a grading slip: the quote dropped an opening quotation mark. The label was fixed.
+
+Treat this as a smoke test, not a benchmark.
+
 ## Layout
 
 ```
@@ -134,6 +155,7 @@ src/ui/       the page (TypeScript, no framework)
 api/index.ts  the Vercel function: every /api route goes to src/server/app.ts
 tests/        unit tests and the fake inbox
 scripts/      live tests (LIVE=1)
+eval/         labelled made-up emails for the extractor, and the results of each run
 ```
 
 ## Credits and disclosure
