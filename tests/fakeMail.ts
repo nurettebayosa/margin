@@ -11,8 +11,8 @@ export class FakeMail implements MailApi {
   nacked: { id: string; delay: number }[] = [];
   drafts = new Map<string, Draft & { inboxId: string; key: string }>();
   sent: Draft[] = [];
-  /** Runs once, between the next read and write of a thread: simulates a second writer. */
-  interleave: (() => void) | null = null;
+  /** Runs once, right after the next metadata write: a second writer that read earlier overwrites it (a lost update). */
+  afterNextWrite: (() => void) | null = null;
   private seq = 0;
 
   addMessage(m: Message) {
@@ -28,9 +28,7 @@ export class FakeMail implements MailApi {
   async getThread(id: string) {
     const t = this.threads.get(id);
     if (!t) throw new MailError(404, 'not_found', id);
-    const copy = structuredClone(t);
-    if (this.interleave) { const f = this.interleave; this.interleave = null; f(); }
-    return copy;
+    return structuredClone(t);
   }
   async patchThread(id: string, body: { metadata?: Thread['metadata']; add_labels?: string[]; remove_labels?: string[] }) {
     const t = this.threads.get(id)!;
@@ -39,6 +37,7 @@ export class FakeMail implements MailApi {
       else t.metadata[k] = v;
     }
     t.labels = [...new Set([...t.labels, ...(body.add_labels ?? [])])].filter((l) => !(body.remove_labels ?? []).includes(l));
+    if (body.metadata && this.afterNextWrite) { const f = this.afterNextWrite; this.afterNextWrite = null; f(); }
   }
   async claim(_inbox: string, { limit }: { limit: number }) {
     const out: Lease[] = [];

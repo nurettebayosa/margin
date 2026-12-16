@@ -68,11 +68,15 @@ describe('processMessage', () => {
     const api = new FakeMail();
     const m = message();
     api.addMessage(m);
-    // Between our read and our write, someone else stores a different checklist: our write must not lose our items.
-    api.interleave = () => {
+    // A second writer read the thread before us (empty checklist) and writes right after us: our items are lost
+    // until processMessage reads back, notices, and writes again.
+    let overwrites = 0;
+    api.afterNextWrite = () => {
+      overwrites++;
       api.threads.get('t1')!.metadata = encode([]);
     };
     await processMessage(api, llm, cfg, m);
+    expect(overwrites).toBe(1);
     expect(decode(api.threads.get('t1')!.metadata)).toHaveLength(2);
   });
 });
