@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Margin: supervisor feedback as a checklist that quotes them</title>
+    <meta name="description" content="An email agent for final-year students. CC it on thesis emails: every request becomes a task tied to the exact sentence, late replies are counted in working days, and follow-ups wait for your approval." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#F4F5F2" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="/" aria-label="Margin, home">
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18" /><path d="M12.5 12.5l2.5 2.5 5-6" /></svg>
+        <span>Margin</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#try">Try it</a>
+        <a href="#inbox">Demo inbox</a>
+        <a href="#how">How it works</a>
+      </nav>
+      <div class="who" id="who"></div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title">Your supervisor’s feedback, as a checklist that <mark>quotes them</mark>.</h1>
+        <p class="lede">
+          Margin is an email agent for final-year students. CC it on thesis emails. Every request becomes a task tied to the
+          exact sentence it came from. When a reply is late, Margin counts working days and drafts a polite follow-up, which is
+          sent only after you approve it.
+        </p>
+      </section>
+
+      <section id="try" class="block" aria-labelledby="try-title">
+        <div class="block-head">
+          <h2 id="try-title">Try it on a real email</h2>
+          <p>The model proposes tasks; Margin keeps only those whose quote is really in the email. Hover a task to see where it came from, or edit the text and run it yourself.</p>
+        </div>
+        <div class="stage" id="try-stage" data-mode="edit">
+          <div class="pane mail">
+            <div class="pane-bar"><span class="mono">From the supervisor</span><button type="button" class="link" id="try-reset" hidden>Edit text</button></div>
+            <label class="sr" for="try-text">Email text</label>
+            <textarea id="try-text" spellcheck="false" maxlength="6000"></textarea>
+            <div class="mail-text" id="try-render" hidden></div>
+          </div>
+          <div class="pane margin" aria-live="polite">
+            <div class="pane-bar"><span class="mono">Margin</span><span class="mono count" id="try-count"></span></div>
+            <ol class="tasks" id="try-tasks"></ol>
+            <div class="empty" id="try-empty">
+              <p>Tasks appear here, each pointing at the sentence it came from.</p>
+              <button type="button" class="btn primary" id="try-run">Find the requests</button>
+            </div>
+          </div>
+          <svg class="wires" aria-hidden="true"></svg>
+        </div>
+        <p class="saved" id="try-note" hidden>Shown: a saved run of Gemini on this sample. Press “Edit text” to run your own.</p>
+      </section>
+
+      <section id="inbox" class="block" aria-labelledby="inbox-title">
+        <div class="block-head">
+          <h2 id="inbox-title">The demo inbox, live</h2>
+          <p id="inbox-sub">Read from a real Agentboxd inbox. Aditya and the supervisors are made-up people.</p>
+        </div>
+        <ul class="threads" id="threads"><li class="loading">Reading the inbox…</li></ul>
+        <div class="thread-view" id="thread-view" hidden></div>
+      </section>
+
+      <section id="how" class="block" aria-labelledby="how-title">
+        <div class="block-head"><h2 id="how-title">How it works</h2></div>
+        <ol class="steps">
+          <li>
+            <h3>CC one address</h3>
+            <p>Margin has its own inbox on Agentboxd. Copy it on emails to your supervisor, or forward an old reply to it.</p>
+          </li>
+          <li>
+            <h3>Requests, with receipts</h3>
+            <p>Gemini proposes tasks with a quote each. A quote that is not in the email, character for character, is thrown away. The checklist is stored on the email thread itself: no database.</p>
+          </li>
+          <li>
+            <h3>Waiting, counted fairly</h3>
+            <p>Working days in your time zone, holidays skipped, out-of-office replies ignored. After the polite wait Margin drafts a follow-up from a fixed template. Nothing is sent until you approve that exact text.</p>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Built for Syntax Hacks 2026. Open source (MIT). Mail by Agentboxd, extraction by Gemini; email text sent to Gemini is only what you paste or what your supervisor wrote to the agent.</p>
+      <p><a href="https://github.com/nurettebayosa/margin">Source code</a> · <a href="#" id="sign-in-link">Owner sign in</a></p>
+    </footer>
+
+    <dialog id="sign-in" aria-labelledby="sign-in-title">
+      <form method="dialog" id="sign-in-form">
+        <h2 id="sign-in-title">Owner sign in</h2>
+        <p>Ticking tasks and sending follow-ups is for the inbox owner. Visitors can read the demo and use “Try it”.</p>
+        <label for="passcode">Passcode</label>
+        <input id="passcode" type="password" autocomplete="current-password" required />
+        <p class="error" id="sign-in-error" hidden></p>
+        <div class="row">
+          <button type="button" class="btn" value="cancel" id="sign-in-cancel">Cancel</button>
+          <button type="submit" class="btn primary">Sign in</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>
