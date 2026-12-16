@@ -24,7 +24,9 @@ function devApi(): Plugin {
           const headers = new Headers();
           for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
           response = await handle(new Request(`http://localhost${req.url}`, { method: req.method, headers, body }), {
-            api: agentboxd(cfg.apiKey), llm: gemini(cfg.geminiKey), env: cfg.env, now: () => new Date(),
+            api: agentboxd(cfg.apiKey), llm: gemini(cfg.geminiKey), env: cfg.env,
+            // Dev only: MARGIN_NOW pins the clock (used to record the follow-up step of the demo video).
+            now: () => (process.env.MARGIN_NOW ? new Date(process.env.MARGIN_NOW) : new Date()),
           });
         } catch (e) {
           response = new Response(JSON.stringify({ error: 'not_configured', detail: (e as Error).message }), { status: 503 });

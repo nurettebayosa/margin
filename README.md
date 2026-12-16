@@ -11,6 +11,8 @@ emails to your supervisor. Margin then does three things:
 
 Live demo: **https://margin-thesis.vercel.app** (the demo inbox and its people are made up)
 
+Demo video (1:49): **https://youtu.be/mcUzsbhQnGI**
+
 ![Email on the left with highlighted quotes, tasks in the margin joined to them by thin lines](docs/stage.jpg)
 
 ## Who it is for, and the problem
