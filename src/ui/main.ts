@@ -393,8 +393,11 @@ function setupSignIn() {
   $('#sign-in-cancel').addEventListener('click', () => dlg.close());
   $<HTMLFormElement>('#sign-in-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const btn = $<HTMLButtonElement>('#sign-in-form button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Signing in…';
     const r = await api('/session', { method: 'POST', body: JSON.stringify({ passcode: $<HTMLInputElement>('#passcode').value }) });
-    if (r.ok) { dlg.close(); await load(); return; }
+    if (r.ok) { await load(); dlg.close(); btn.disabled = false; btn.textContent = 'Sign in'; return; }
+    btn.disabled = false; btn.textContent = 'Sign in';
     const err = $('#sign-in-error');
     err.textContent = r.status === 429 ? 'Too many attempts. Wait ten minutes.' : 'That passcode is not right.';
     err.hidden = false;
