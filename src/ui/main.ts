@@ -119,7 +119,15 @@ function renderStage(stage: HTMLElement, text: string, items: StageItem[], opts:
     el.addEventListener('focusin', () => light(el.dataset.n!.split(' ')[0]!));
   });
 
-  drawWires(stage);
+  // Cards slide in; measure only once they have stopped, or the wires end inside the cards.
+  const svg = stage.querySelector<SVGSVGElement>('.wires');
+  svg?.classList.remove('shown');
+  const cards = [...list.querySelectorAll('.task')];
+  let pending = cards.length;
+  const settle = () => { drawWires(stage); svg?.classList.add('shown'); };
+  if (!pending) settle();
+  cards.forEach((c) => c.addEventListener('animationend', () => { if (--pending === 0) settle(); }, { once: true }));
+  setTimeout(() => { if (pending > 0) { pending = 0; settle(); } }, 1500);
 }
 
 function drawWires(stage: HTMLElement) {
