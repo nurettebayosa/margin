@@ -33,6 +33,7 @@ export function readEnv(e: Record<string, string | undefined>): { env: Env; apiK
     sessionSecret: e.SESSION_SECRET?.trim() ?? '',
     webhookSecrets: [e.WEBHOOK_SECRET, e.WEBHOOK_SECRET_OLD].map((s) => s?.trim() ?? '').filter(Boolean),
     cronSecret: e.CRON_SECRET?.trim() ?? '',
+    publicDemo: e.PUBLIC_DEMO === 'true',
     queueSince: /^\d{4}-\d{2}-\d{2}T/.test(e.QUEUE_SINCE ?? '') ? e.QUEUE_SINCE!.trim() : undefined,
   };
   if (env.passcode && env.sessionSecret.length < 32) missing.push('SESSION_SECRET (at least 32 characters)');

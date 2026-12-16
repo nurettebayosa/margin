@@ -16,6 +16,7 @@ const env: Env = {
   sessionSecret: 'test-secret',
   webhookSecrets: ['whsec'],
   cronSecret: 'cron',
+  publicDemo: true,
 };
 
 const BODY = 'Please move the related-work table to an appendix. The RFID read range in section 3.2 needs a measured number.';
@@ -137,5 +138,25 @@ describe('follow-up flow for the owner', () => {
     await call(deps, '/sync', { method: 'POST', headers: { cookie } });
     const csv = await (await call(deps, '/log.csv', { headers: { cookie } })).text();
     expect(csv.split('\r\n')[1]).toBe('2026-12-10,Dr. Rivera,Chapter 2,Move table to appendix,1,0');
+  });
+});
+
+describe('privacy of a real inbox', () => {
+  it('shows a visitor nothing unless the inbox is the public demo, and gives the owner the quoted source text', async () => {
+    const { api, deps } = setup();
+    api.addMessage(msg({ id: 'sup3' }));
+    const cookie = await login(deps);
+    await call(deps, '/sync', { method: 'POST', headers: { cookie } });
+
+    const priv: Deps = { ...deps, env: { ...env, publicDemo: false } };
+    const visitor = (await (await call(priv, '/state')).json()) as { threads: unknown[] };
+    expect(visitor.threads).toEqual([]);
+
+    const own = (await (await call(priv, '/state', { headers: { cookie } })).json()) as {
+      threads: { items: { messageId: string; quote: string }[]; sources: Record<string, { text: string }> }[];
+    };
+    const t = own.threads[0]!;
+    const item = t.items[0]!;
+    expect(t.sources[item.messageId]!.text).toContain(item.quote);
   });
 });

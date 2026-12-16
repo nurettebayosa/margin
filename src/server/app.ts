@@ -13,7 +13,7 @@ import { verifyWebhook } from '../core/webhook';
 import type { Extractor } from './extract';
 import { approveAndSend, draftFollowUp } from './followup';
 import type { Draft, MailApi } from './mail';
-import { syncOnce, toggleItem } from './process';
+import { sourceOf, syncOnce, toggleItem } from './process';
 
 export interface Supervisor { email: string; name: string }
 
@@ -30,6 +30,8 @@ export interface Env {
   webhookSecrets: string[];
   /** Secret a scheduler sends to /api/sync. */
   cronSecret: string;
+  /** Show this inbox read-only to anyone. Only for a demo inbox with made-up people: a real inbox stays owner-only. */
+  publicDemo: boolean;
   /** Optional ISO start for the inbox's first claim. */
   queueSince?: string;
 }
@@ -49,6 +51,8 @@ export interface ThreadView {
   items: ChecklistItem[];
   progress: { done: number; total: number };
   draft: Pick<Draft, 'id' | 'text' | 'content_sha256' | 'status'> | null;
+  /** The text each item was quoted from, keyed by message id, so the page can highlight the exact words. */
+  sources: Record<string, { from: string; at: string; text: string }>;
 }
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -102,7 +106,13 @@ export async function buildState(d: Deps): Promise<ThreadView[]> {
     const items = decode(full.metadata);
     const drafts = await api.listDrafts(env.inboxId, t.id);
     const draft = drafts[0] ? { id: drafts[0].id, text: drafts[0].text, content_sha256: drafts[0].content_sha256, status: drafts[0].status } : null;
-    out.push({ id: t.id, subject: full.subject, supervisor, status, items, progress: progress(items), draft });
+    const sources: ThreadView['sources'] = {};
+    for (const m of full.messages) {
+      if (!items.some((i) => i.messageId === m.id)) continue;
+      const src = sourceOf(m, people(env));
+      if ('text' in src) sources[m.id] = { from: addressOf(m.from), at: m.created_at, text: src.text };
+    }
+    out.push({ id: t.id, subject: full.subject, supervisor, status, items, progress: progress(items), draft, sources });
   }
   // What needs the student first: polite follow-ups due, then threads waiting on the student, then the rest.
   const rank = (v: ThreadView) =>
@@ -131,9 +141,10 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
     }
 
     if (method === 'GET' && path === '/state') {
+      // A visitor sees the inbox only when it is the public demo; the owner gets the same view with actions.
+      if (!owner && !d.env.publicDemo) return json({ owner, publicDemo: false, threads: [] });
       const threads = await buildState(d);
-      // Visitors see the demo inbox read-only; the owner gets the same view with actions.
-      return json({ owner, agentAddress: d.env.agentAddress, studentName: d.env.studentName, threads });
+      return json({ owner, publicDemo: d.env.publicDemo, agentAddress: d.env.agentAddress, studentName: d.env.studentName, timeZone: d.env.policy.timeZone, threads });
     }
 
     if (method === 'POST' && path === '/try') {

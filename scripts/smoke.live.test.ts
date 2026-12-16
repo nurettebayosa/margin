@@ -64,7 +64,7 @@ it('a supervisor reply becomes quoted checklist items in real thread metadata', 
     api, llm: stub, now: () => new Date(),
     env: { inboxId: IDS.margin, agentAddress: people.agent, studentEmail: people.student, studentName: 'Aditya',
       supervisors: [{ email: 'rivera-demo@homingbox.net', name: 'Dr. Rivera' }], policy: { timeZone: 'Asia/Jakarta', waitDays: 3, maxFollowUps: 2 },
-      passcode: '', sessionSecret: '', webhookSecrets: [], cronSecret: '' },
+      passcode: '', sessionSecret: '', webhookSecrets: [], cronSecret: '', publicDemo: true },
   });
   console.log(JSON.stringify(state.map((s) => ({ subject: s.subject, status: s.status.state, items: s.items.length, sup: s.supervisor?.name }))));
   expect(state.find((s) => s.subject.includes('Chapter 2'))?.status.state).toBe('waiting_student');
