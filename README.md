@@ -15,6 +15,17 @@ Demo video (1:49): **https://youtu.be/mcUzsbhQnGI**
 
 ![Email on the left with highlighted quotes, tasks in the margin joined to them by thin lines](docs/stage.jpg)
 
+## For judges: where each criterion lives
+
+| Criterion | Where to look |
+|---|---|
+| Real problem | [Who it is for, and the problem](#who-it-is-for-and-the-problem): thesis feedback lost across long email threads, and not knowing when a follow-up is polite |
+| The build | [How it works](#how-it-works), [Privacy](#privacy) and [Tests](#tests): 53 unit tests on a fake inbox with Agentboxd's semantics, safeguards checked by breaking them, and a live run through the real APIs |
+| Originality | Every task quotes the sentence it came from, and a quote gate removes any task whose quote is not in the email word for word ([How often the quote gate removes something](#how-often-the-quote-gate-removes-something)) |
+| The demo | The 1:49 video and [Try it](#try-it): paste any feedback on the live page, no account |
+
+**Try it in one minute:** open https://margin-thesis.vercel.app, press *Edit text* in the "Try it" box, paste a paragraph of feedback, and see each task with the sentence it came from.
+
 ## Who it is for, and the problem
 
 Feedback on a thesis arrives as email: long, mixed with other news, often spread over several replies.
@@ -30,6 +41,8 @@ supervisor's mouth.
 - **The demo inbox:** a real Agentboxd inbox with a made-up student (Aditya) and supervisors (Dr. Rivera,
   Dr. Chen). Open a thread to see the email, its tasks and the status in one sentence. Ticking tasks and
   sending follow-ups need the owner's passcode.
+
+![Each task in the margin is joined by a thin line to the sentence it quotes in the email](docs/quotes.png)
 
 ## How it works
 
@@ -83,7 +96,7 @@ Requirements: Node 22.12 or newer, an Agentboxd workspace (free plan, no card), 
 ```bash
 git clone https://github.com/nurettebayosa/margin && cd margin
 npm install
-npm test            # 51 unit tests, no network
+npm test            # 53 unit tests, no network
 npm run build       # type-check + production build
 ```
 
@@ -120,7 +133,7 @@ repository. Then run `npm run dev`, which serves `/api` from the same router aga
 
 ## Tests
 
-51 unit tests in 8 files. They run against a fake inbox with Agentboxd's semantics: merged metadata, leases,
+53 unit tests in 8 files. They run against a fake inbox with Agentboxd's semantics: merged metadata, leases,
 and drafts guarded by a hash. Several safeguards were checked by breaking them on purpose, and each break
 turns a test red:
 
@@ -167,6 +180,15 @@ invented request and a changed date. It removes all five and keeps the four real
 What the gate cannot catch: a task worded more strongly than its quote. In the English live run, "please
 sort that out" (about citations) became the task "Fix the formatting and consistency of your citations". The
 quote is real, so the task stays; the quote under it is what lets you see the stretch.
+
+## Limits
+
+- The eval is a smoke test: 12 emails and 24 requests, all written and labelled by one author, and run 2's prompt was tuned after seeing run 1.
+- The quote gate cannot catch a task worded more strongly than its quote; the quote under each task is there so you can see the stretch.
+- The demo uses Gemini's free tier, which may use prompts to improve Google's products. For real student mail, use a paid key or swap the `Extractor`.
+- The demo's student and supervisors are made up; the inbox behind them is real.
+
+<img src="docs/phone.png" alt="Margin on a phone: the thread, its tasks and the waiting status" width="640">
 
 ## Layout
 
