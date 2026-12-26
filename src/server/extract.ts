@@ -28,7 +28,10 @@ const SCHEMA = {
   required: ['items'],
 };
 
-export function gemini(apiKey: string, models: string[] = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest']): Extractor {
+/** A model usually answers in 1 to 3 s. One that has gone quiet must not keep a visitor waiting: move on to the next. */
+const MODEL_TIMEOUT_MS = 9_000;
+
+export function gemini(apiKey: string, models: string[] = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'], timeoutMs = MODEL_TIMEOUT_MS): Extractor {
   return {
     async extract(emailText, subject) {
       const body = {
@@ -42,6 +45,7 @@ export function gemini(apiKey: string, models: string[] = ['gemini-3.1-flash-lit
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify(body),
+            signal: AbortSignal.timeout(timeoutMs),
           });
           if (!res.ok) throw new Error(`${model}: HTTP ${res.status}`);
           const json = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };

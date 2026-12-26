@@ -50,7 +50,10 @@ let state: State = { owner: false, publicDemo: true, threads: [] };
 let openThread: string | null = null;
 
 async function api<T>(path: string, init: RequestInit = {}): Promise<{ ok: boolean; status: number; body: T }> {
-  const res = await fetch(`/api${path}`, { credentials: 'same-origin', ...init, headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}) } });
+  let res: Response;
+  // Offline or no answer in 40 s comes back as status 0, so every caller can say so instead of waiting for ever.
+  try { res = await fetch(`/api${path}`, { credentials: 'same-origin', signal: AbortSignal.timeout(40_000), ...init, headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}) } }); }
+  catch { return { ok: false, status: 0, body: null as T }; }
   let body: unknown = null;
   try { body = await res.json(); } catch { /* empty */ }
   return { ok: res.ok, status: res.status, body: body as T };
@@ -197,12 +200,12 @@ function setupTry() {
 
   run.addEventListener('click', async () => {
     const text = ta.value.trim();
-    if (!text) { ta.focus(); return; }
+    if (!text) { empty.querySelector('p')!.textContent = 'Paste an email first, then press the button.'; ta.focus(); return; }
     run.disabled = true; run.textContent = 'Reading…';
     const r = await api<{ kept: { task: string; quote: string }[]; rejected: Rejected[]; error?: string }>('/try', { method: 'POST', body: JSON.stringify({ text }) });
     run.disabled = false; run.textContent = 'Find the requests';
     if (!r.ok) {
-      const msg = r.status === 429 ? 'Too many tries from here. Wait a few minutes.' : r.status === 413 ? 'That email is too long for the demo (6,000 characters).' : 'The model did not answer. Try again in a moment.';
+      const msg = r.status === 429 ? 'Too many tries from here. Wait a few minutes.' : r.status === 413 ? 'That email is too long for the demo (6,000 characters).' : r.status === 0 ? 'No answer. Check your connection, then try again.' : 'The model did not answer. Try again in a moment.';
       empty.querySelector('p')!.textContent = msg;
       return;
     }

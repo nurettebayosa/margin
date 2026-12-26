@@ -20,7 +20,7 @@ Demo video (1:49): **https://youtu.be/mcUzsbhQnGI**
 | Criterion | Where to look |
 |---|---|
 | Real problem | [Who it is for, and the problem](#who-it-is-for-and-the-problem): thesis feedback lost across long email threads, and not knowing when a follow-up is polite |
-| The build | [How it works](#how-it-works), [Privacy](#privacy) and [Tests](#tests): 53 unit tests on a fake inbox with Agentboxd's semantics, safeguards checked by breaking them, and a live run through the real APIs |
+| The build | [How it works](#how-it-works), [Privacy](#privacy) and [Tests](#tests): 55 unit tests on a fake inbox with Agentboxd's semantics, safeguards checked by breaking them, and a live run through the real APIs |
 | Originality | Every task quotes the sentence it came from, and a quote gate removes any task whose quote is not in the email word for word ([How often the quote gate removes something](#how-often-the-quote-gate-removes-something)) |
 | The demo | The 1:49 video and [Try it](#try-it): paste any feedback on the live page, no account |
 
@@ -50,7 +50,7 @@ supervisor's mouth.
    server, which takes new mail from Agentboxd's claim/ack queue. Delivery is at least once, so every step is
    idempotent. A message that fails is handed back with a growing delay. Mail that Agentboxd's injection check
    holds back never reaches Margin.
-2. **Requests, with receipts.** Gemini (`gemini-3.1-flash-lite`, falling back to `gemini-flash-lite-latest`)
+2. **Requests, with receipts.** Gemini (`gemini-3.1-flash-lite`; after 9 s without an answer the next model is asked: `gemini-3.5-flash-lite`, then `gemini-flash-lite-latest`)
    proposes tasks, each with a quote. `verifyItems` (`src/core/quote.ts`) keeps a task only when its quote is in
    the email, character for character after folding quotes, dashes, case and spacing. Invented or paraphrased
    quotes are dropped.
@@ -96,7 +96,7 @@ Requirements: Node 22.12 or newer, an Agentboxd workspace (free plan, no card), 
 ```bash
 git clone https://github.com/nurettebayosa/margin && cd margin
 npm install
-npm test            # 53 unit tests, no network
+npm test            # 55 unit tests, no network
 npm run build       # type-check + production build
 ```
 
@@ -133,7 +133,7 @@ repository. Then run `npm run dev`, which serves `/api` from the same router aga
 
 ## Tests
 
-53 unit tests in 8 files. They run against a fake inbox with Agentboxd's semantics: merged metadata, leases,
+55 unit tests in 8 files. They run against a fake inbox with Agentboxd's semantics: merged metadata, leases,
 and drafts guarded by a hash. Several safeguards were checked by breaking them on purpose, and each break
 turns a test red:
 
