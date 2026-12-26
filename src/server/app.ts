@@ -129,7 +129,7 @@ export async function buildState(d: Deps): Promise<ThreadView[]> {
 }
 
 async function body<T>(req: Request): Promise<Partial<T>> {
-  try { return (await req.json()) as Partial<T>; } catch { return {}; }
+  try { return ((await req.json()) ?? {}) as Partial<T>; } catch { return {}; }
 }
 
 export async function handle(req: Request, d: Deps): Promise<Response> {
