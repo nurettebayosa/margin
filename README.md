@@ -133,7 +133,7 @@ repository. Then run `npm run dev`, which serves `/api` from the same router aga
 
 ## Tests
 
-55 unit tests in 8 files. They run against a fake inbox with Agentboxd's semantics: merged metadata, leases,
+55 unit tests in 9 files. They run against a fake inbox with Agentboxd's semantics: merged metadata, leases,
 and drafts guarded by a hash. Several safeguards were checked by breaking them on purpose, and each break
 turns a test red:
 
