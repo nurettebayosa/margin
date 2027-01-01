@@ -3,27 +3,7 @@ import type { ChecklistItem } from '../core/checklist.js';
 import { verifyItems, type Rejected } from '../core/quote.js';
 import { followUpText } from '../server/followup.js';
 import type { ThreadView } from '../server/app.js';
-
-const SAMPLE = `Hi Aditya,
-
-Thanks for the new draft. Overall the structure is better. A few things:
-
-- The related-work table is too long for the main text; please move it to an appendix.
-- In 3.2 you quote the reader's datasheet range. I want a measured read range, with the tag at three distances.
-- Figure 4 has no axis labels.
-
-Also, could you send me the updated timeline before Friday? We should talk about the defense date.
-
-Best,
-Elena`;
-
-/** Gemini's answer for SAMPLE on 16 Dec 2026 (scripts/gemini.live.test.ts), all four kept by the quote check. */
-const SAVED = [
-  { task: 'Move the related-work table to an appendix.', quote: 'please move it to an appendix' },
-  { task: 'Provide a measured read range with the tag at three distances.', quote: 'I want a measured read range, with the tag at three distances' },
-  { task: 'Add axis labels to Figure 4.', quote: 'Figure 4 has no axis labels' },
-  { task: 'Send the updated timeline before Friday.', quote: 'could you send me the updated timeline before Friday' },
-];
+import { HIDDEN, HIDDEN_SAVED, score, sentences } from './hidden.js';
 
 interface State {
   owner: boolean;
@@ -41,6 +21,8 @@ interface StageItem {
   id?: string;
   done?: boolean;
   rejected?: Rejected['reason'];
+  /** In the home page's game: whether the reader had marked this request. */
+  caught?: boolean;
 }
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
@@ -89,7 +71,7 @@ function renderStage(stage: HTMLElement, text: string, items: StageItem[], opts:
 
   list.innerHTML = items
     .map((it, i) => {
-      const cls = ['task', 'enter', it.rejected ? 'rejected' : '', it.done ? 'is-done' : ''].join(' ');
+      const cls = ['task', 'enter', it.rejected ? 'rejected' : '', it.done ? 'is-done' : '', it.caught === false ? 'missed' : ''].join(' ');
       const lead = it.rejected
         ? `<span class="n" aria-hidden="true">✕</span>`
         : opts.checkable !== undefined && it.id
@@ -97,7 +79,7 @@ function renderStage(stage: HTMLElement, text: string, items: StageItem[], opts:
           : `<span class="n">${it.n}</span>`;
       const why = it.rejected
         ? `<span class="why">${it.rejected === 'not_in_source' ? 'Removed: this quote is not in the email' : `Removed: ${it.rejected.replace(/_/g, ' ')}`}</span>`
-        : '';
+        : it.caught === undefined ? '' : `<span class="why ${it.caught ? 'caught' : ''}">${it.caught ? 'You caught this' : 'You missed this'}</span>`;
       return `<li class="${cls}" data-n="${it.n}" style="animation-delay:${i * 70}ms">${lead}<div><div class="t">${esc(it.task)}</div><blockquote>${esc(it.quote)}</blockquote>${why}</div></li>`;
     })
     .join('');
@@ -175,21 +157,64 @@ function setupTry() {
   const reset = $<HTMLButtonElement>('#try-reset');
   const empty = $('#try-empty');
   const count = $('#try-count');
-  ta.value = SAMPLE;
+  const guess = $('#try-guess');
+  const say = $('#guess-say');
+  const check = $<HTMLButtonElement>('#guess-check');
+  ta.value = HIDDEN;
 
-  // On load the sample is shown already read, from a saved real run, so the idea is visible at once.
-  // "Edit text" switches to the live model.
-  const showSaved = () => {
-    stage.dataset.mode = 'read';
-    ta.hidden = true; render.hidden = false; reset.hidden = false; empty.hidden = true;
-    count.textContent = `${SAVED.length} found`;
-    renderStage(stage, SAMPLE, SAVED.map((k, i) => ({ n: i + 1, ...k })));
-    $('#try-note').hidden = false;
+  // The page opens as a small game: mark the sentences that ask for something, then compare with
+  // a saved real run of the extractor. "Use your own email" switches to the live model.
+  const all = sentences(HIDDEN);
+  const picked = new Set<number>();
+  const play = () => {
+    picked.clear();
+    stage.dataset.mode = 'guess';
+    ta.hidden = true; render.hidden = false; reset.hidden = false; empty.hidden = true; guess.hidden = false;
+    $('.tasks', stage).innerHTML = ''; $('.wires', stage).innerHTML = '';
+    count.textContent = '';
+    say.textContent = '';
+    $('#try-note').hidden = true; $('#guess-again').hidden = true;
+    let html = '', at = 0;
+    all.forEach((s, i) => {
+      html += esc(HIDDEN.slice(at, s.start)) + `<span class="s" role="checkbox" tabindex="0" aria-checked="false" data-i="${i}">${esc(HIDDEN.slice(s.start, s.end))}</span>`;
+      at = s.end;
+    });
+    render.innerHTML = html + esc(HIDDEN.slice(at));
+    render.querySelectorAll<HTMLElement>('.s').forEach((el) => {
+      const toggle = () => {
+        const i = Number(el.dataset.i);
+        if (!picked.delete(i)) picked.add(i);
+        el.setAttribute('aria-checked', String(picked.has(i)));
+        count.textContent = picked.size ? `${picked.size} marked` : '';
+        say.textContent = '';
+      };
+      el.addEventListener('click', toggle);
+      el.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+    });
   };
-  showSaved();
+  const reveal = (played: boolean) => {
+    const asks = verifyItems(HIDDEN_SAVED, HIDDEN).kept;
+    const r = score([...picked].map((i) => all[i]!), asks);
+    const n = r.caught.filter(Boolean).length;
+    stage.dataset.mode = 'read';
+    guess.hidden = true;
+    count.textContent = played ? `You caught ${n} of ${asks.length}` : `${asks.length} found`;
+    renderStage(stage, HIDDEN, asks.map((k, i) => ({ n: i + 1, task: k.task, quote: k.quote, ...(played ? { caught: r.caught[i]! } : {}) })));
+    const extra = r.extra.length ? ` You also marked ${r.extra.length === 1 ? 'a sentence that asks' : `${r.extra.length} sentences that ask`} for nothing.` : '';
+    $('#try-note-text').textContent = `${played ? extra : ''} Margin’s answers are a saved run of Gemini on this made-up email.`.trim();
+    $('#try-note').hidden = false; $('#guess-again').hidden = false;
+  };
+  check.addEventListener('click', () => {
+    if (!picked.size) { say.textContent = 'Mark at least one sentence in the email first.'; $('.s', render).focus(); return; }
+    reveal(true);
+    count.focus();
+  });
+  $('#guess-show').addEventListener('click', () => { reveal(false); count.focus(); });
+  $('#guess-again').addEventListener('click', () => { play(); $('.s', render).focus(); });
+  play();
 
   const edit = () => {
-    stage.dataset.mode = 'edit';
+    stage.dataset.mode = 'edit'; guess.hidden = true;
     ta.hidden = false; render.hidden = true; reset.hidden = true; empty.hidden = false;
     $('.tasks', stage).innerHTML = ''; count.textContent = '';
     $('.wires', stage).innerHTML = '';

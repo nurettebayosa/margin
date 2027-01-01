@@ -1,6 +1,12 @@
 # Margin
 
-**Your supervisor's feedback, as a checklist that quotes them.**
+**Your supervisor just asked you for four things. Can you spot them?**
+
+> "I was left wondering what happens when two tags pass at once. The literature review is in good shape now, so leave it alone. Figure 4 would make more sense if I knew what the axes were."
+
+Two of those sentences are work, and neither looks like a request. The [live page](https://margin-thesis.vercel.app) opens with the whole email: mark the requests yourself, then compare with Margin.
+
+![The home page after a try: two of four requests caught, each task tied to its sentence](docs/find.png)
 
 Margin is an email agent for final-year students writing a thesis or final project. You CC its address on
 emails to your supervisor. Margin then does three things:
@@ -20,11 +26,11 @@ Demo video (1:49): **https://youtu.be/mcUzsbhQnGI**
 | Criterion | Where to look |
 |---|---|
 | Real problem | [Who it is for, and the problem](#who-it-is-for-and-the-problem): thesis feedback lost across long email threads, and not knowing when a follow-up is polite |
-| The build | [How it works](#how-it-works), [Privacy](#privacy) and [Tests](#tests): 55 unit tests on a fake inbox with Agentboxd's semantics, safeguards checked by breaking them, and a live run through the real APIs |
+| The build | [How it works](#how-it-works), [Privacy](#privacy) and [Tests](#tests): 58 unit tests on a fake inbox with Agentboxd's semantics, safeguards checked by breaking them, and a live run through the real APIs |
 | Originality | Every task quotes the sentence it came from, and a quote gate removes any task whose quote is not in the email word for word ([How often the quote gate removes something](#how-often-the-quote-gate-removes-something)) |
 | The demo | The 1:49 video and [Try it](#try-it): paste any feedback on the live page, no account |
 
-**Try it in one minute:** open https://margin-thesis.vercel.app, press *Edit text* in the "Try it" box, paste a paragraph of feedback, and see each task with the sentence it came from.
+**Try it in one minute:** open https://margin-thesis.vercel.app, tap the sentences you think are requests, and press *Check my answer*. Then press *Use your own email* and paste any feedback for a live run.
 
 ## Who it is for, and the problem
 
@@ -35,7 +41,7 @@ supervisor's mouth.
 
 ## Try it
 
-- **On the page, no account:** the "Try it" box shows a saved Gemini run on a sample email. Press *Edit text*,
+- **On the page, no account:** find the four requests in a made-up email, then compare with a saved Gemini run (three runs gave the same four, `eval/hidden-runs.json`). Press *Use your own email*,
   paste any feedback (up to 6,000 characters), and Margin runs the model live. A task whose quote is not in the
   email is shown struck through with "Removed: this quote is not in the email". Nothing you paste is stored.
 - **The demo inbox:** a real Agentboxd inbox with a made-up student (Aditya) and supervisors (Dr. Rivera,
@@ -96,7 +102,7 @@ Requirements: Node 22.12 or newer, an Agentboxd workspace (free plan, no card), 
 ```bash
 git clone https://github.com/nurettebayosa/margin && cd margin
 npm install
-npm test            # 55 unit tests, no network
+npm test            # 58 unit tests, no network
 npm run build       # type-check + production build
 ```
 
@@ -133,7 +139,7 @@ repository. Then run `npm run dev`, which serves `/api` from the same router aga
 
 ## Tests
 
-55 unit tests in 9 files. They run against a fake inbox with Agentboxd's semantics: merged metadata, leases,
+58 unit tests in 10 files. They run against a fake inbox with Agentboxd's semantics: merged metadata, leases,
 and drafts guarded by a hash. Several safeguards were checked by breaking them on purpose, and each break
 turns a test red:
 

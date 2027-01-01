@@ -25,37 +25,43 @@
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">Your supervisor’s feedback, as a checklist that <mark>quotes them</mark>.</h1>
+        <h1 id="hero-title">Your supervisor just asked you for four things. <mark>Can you spot them?</mark></h1>
         <p class="lede">
-          Margin is an email agent for final-year students. CC it on thesis emails. Every request becomes a task tied to the
-          exact sentence it came from. When a reply is late, Margin counts working days and drafts a polite follow-up, which is
+          None of them looks like a request. Margin is an email agent for final-year students: CC it on thesis emails, and
+          requests become a checklist that quotes the exact sentence. When a reply is late, it drafts a polite follow-up,
           sent only after you approve it.
         </p>
       </section>
 
       <section id="try" class="block" aria-labelledby="try-title">
         <div class="block-head">
-          <h2 id="try-title">Try it on a supervisor’s email</h2>
-          <p>The model proposes tasks; Margin keeps only those whose quote is really in the email. Hover or tap a task to see where it came from, or edit the text and run it yourself.</p>
+          <h2 id="try-title">Find the four requests</h2>
+          <p>Tap every sentence that asks Aditya to do something, then compare with Margin.</p>
         </div>
         <div class="stage" id="try-stage" data-mode="edit">
           <div class="pane mail">
-            <div class="pane-bar"><span class="pane-label">From the supervisor</span><button type="button" class="link" id="try-reset" hidden>Edit text</button></div>
+            <div class="pane-bar"><span class="pane-label">From the supervisor</span><button type="button" class="link" id="try-reset" hidden>Use your own email</button></div>
             <label class="sr" for="try-text">Email text</label>
             <textarea id="try-text" spellcheck="false" maxlength="6000"></textarea>
             <div class="mail-text" id="try-render" hidden></div>
           </div>
           <div class="pane margin" aria-live="polite">
-            <div class="pane-bar"><span class="pane-label">Margin</span><span class="mono count" id="try-count"></span></div>
+            <div class="pane-bar"><span class="pane-label">Margin</span><span class="mono count" id="try-count" tabindex="-1"></span></div>
             <ol class="tasks" id="try-tasks"></ol>
-            <div class="empty" id="try-empty">
+            <div class="empty" id="try-guess">
+              <p>Mark the sentences in the email. Praise and news don’t count.</p>
+              <div class="row"><button type="button" class="btn primary" id="guess-check">Check my answer</button>
+              <button type="button" class="link" id="guess-show">Just show me</button></div>
+              <p id="guess-say" role="status"></p>
+            </div>
+            <div class="empty" id="try-empty" hidden>
               <p>Tasks appear here, each pointing at the sentence it came from.</p>
               <button type="button" class="btn primary" id="try-run">Find the requests</button>
             </div>
           </div>
           <svg class="wires" aria-hidden="true"></svg>
         </div>
-        <p class="saved" id="try-note" hidden>Shown: a saved run of Gemini on this sample. Press “Edit text” to run your own.</p>
+        <p class="saved" id="try-note" hidden><span id="try-note-text"></span> <button type="button" class="link" id="guess-again" hidden>Play again</button></p>
       </section>
 
       <section id="inbox" class="block" aria-labelledby="inbox-title">

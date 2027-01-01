@@ -210,3 +210,16 @@ dialog .row { display: flex; justify-content: flex-end; gap: var(--s3); margin-t
   .hero h1 { font-size: 34px; }
   #try .block-head p { display: none; }
 }
+
+/* The home page's game: sentences of the email you can mark */
+.s { cursor: pointer; border-radius: 3px; padding: 2px 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; text-decoration: underline dotted var(--line) 1px; text-underline-offset: 5px; transition: background 120ms; }
+.s:hover { background: var(--mark-soft); }
+.s[aria-checked='true'] { background: var(--mark); text-decoration: none; }
+.empty .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.empty .row .link { min-height: 44px; }
+#guess-say { min-height: 1.5em; color: var(--ink); }
+.count:focus { outline: none; }
+.count { font-weight: 700; }
+.task.missed { border-color: var(--warn-deep); }
+.task.missed .why { color: var(--warn-deep); font-weight: 700; }
+.task .why.caught { color: var(--primary); }
